@@ -39,7 +39,7 @@ export default function App() {
 
   useEffect(() => {
     const control = new AbortController();
-    fetch('/api/malla', { signal: control.signal })
+    fetch('/malla.json', { signal: control.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((m) => {
         if (revisarMalla(m).length) throw new Error('Malla inválida');

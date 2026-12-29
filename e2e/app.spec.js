@@ -156,10 +156,10 @@ test('los datos dañados se apartan y no rompen la app', async ({ page }) => {
 });
 
 test('sin conexión se puede reintentar', async ({ page }) => {
-  await page.route('**/api/malla', (r) => r.abort());
+  await page.route('**/malla.json', (r) => r.abort());
   await page.goto('/#/carrera');
   await expect(page.getByRole('alert')).toContainText('No se pudo cargar la malla');
-  await page.unroute('**/api/malla');
+  await page.unroute('**/malla.json');
   await page.getByRole('button', { name: 'Reintentar' }).click();
   await expect(page.getByRole('heading', { name: 'Mi carrera' })).toBeVisible();
 });

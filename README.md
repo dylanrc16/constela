@@ -22,8 +22,8 @@ Funciona en el celular y en la compu, se instala como app y abre sin internet.
 
 ## Decisiones
 
-- **Las notas nunca salen del dispositivo.** No hay cuentas ni base de datos: el servidor solo entrega archivos y rechaza todo lo que no sea lectura.
-- **Las reglas están separadas de la interfaz.** La malla, las notas, el plan y el mapa son funciones puras en `compartido/`, que usan la app, el servidor y las pruebas.
+- **Las notas nunca salen del dispositivo.** No hay cuentas ni base de datos: en internet solo hay archivos estáticos.
+- **Las reglas están separadas de la interfaz.** La malla, las notas, el plan y el mapa son funciones puras en `compartido/`, que usan la app y las pruebas.
 - **El plan pone primero las cadenas más largas.** Cada curso pesa según cuántos semestres dependen de él. Es un método voraz: da un buen plan al instante, aunque no demuestra que sea el más corto posible.
 - **Todo lo que entra se valida,** también lo que ya estaba guardado en el navegador. Si está dañado, se guarda una copia y la app sigue.
 - **El mapa son botones de verdad,** no un dibujo: se puede usar con teclado y con lector de pantalla.
@@ -61,7 +61,8 @@ Los datos de `localhost:5173` (desarrollo) y `localhost:3000` (instalada) son ap
 | --- | --- |
 | `datos/malla-412.json` | Cursos, créditos, requisitos y correquisitos |
 | `compartido/` | Las reglas: estados de la malla, notas y validación de datos |
-| `server/` | Express: entrega la app y `/api/malla`. No recibe ni guarda nada del usuario |
+| `server/` | Express: entrega la app en la compu y en las pruebas |
+| `staticwebapp.config.json` | Encabezados de seguridad y caché, para Azure y para Express |
 | `src/` | La interfaz en React |
 | `tests/`, `e2e/` | Pruebas |
 
@@ -76,18 +77,26 @@ Los datos de `localhost:5173` (desarrollo) y `localhost:3000` (instalada) son ap
 
 ### La malla
 
-Sale del [plan de estudios del TEC](https://www.tec.ac.cr/plan-bachillerato-ingenieria-computacion), actualizado el 20 de octubre de 2025. Los semestres se tomaron de [Claustrum](https://github.com/mau671/claustrum) (MIT). Si el plan cambia, se edita `datos/malla-412.json`: el servidor no arranca si queda un código repetido, un requisito que no existe o un ciclo.
+Sale del [plan de estudios del TEC](https://www.tec.ac.cr/plan-bachillerato-ingenieria-computacion), actualizado el 20 de octubre de 2025. Los semestres se tomaron de [Claustrum](https://github.com/mau671/claustrum) (MIT). Si el plan cambia, se edita `datos/malla-412.json`: no compila si queda un código repetido, un requisito que no existe o un ciclo.
 
 ## Publicar en Azure
 
-Cada cambio en `main` corre las pruebas. La publicación está apagada hasta que exista la variable `AZURE_WEBAPP_NAME`.
+Cada cambio en `main` corre las pruebas y, si pasan, se publica en Azure Static Web Apps (plan gratuito). La publicación está apagada hasta que exista la variable `URL_PUBLICA`.
 
-1. Crear un App Service: Linux, Node 22. El plan F1 es gratuito; los demás se cobran.
-2. En el App Service: comando de inicio `node server/index.js`, activar «Solo HTTPS» y poner `SCM_DO_BUILD_DURING_DEPLOYMENT=false`.
-3. En Microsoft Entra, registrar una aplicación con el rol «Colaborador de sitios web» solo sobre ese App Service, y una credencial federada para GitHub con el entorno `produccion`.
-4. En GitHub, crear el entorno `produccion` y las variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` y `AZURE_WEBAPP_NAME`.
+1. Crear la app en [Azure Cloud Shell](https://shell.azure.com):
 
-No hace falta guardar ninguna contraseña.
+   ```bash
+   az group create -n constela -l eastus2 -o none
+   az staticwebapp create -n constela -g constela -l eastus2 --sku Free -o none
+   az staticwebapp show -n constela -g constela --query defaultHostname -o tsv
+   az staticwebapp secrets list -n constela -g constela --query properties.apiKey -o tsv
+   ```
+
+2. En GitHub, **Settings → Secrets and variables → Actions**: el último valor es una contraseña y va como *secret* `AZURE_STATIC_WEB_APPS_API_TOKEN`. La dirección, con `https://` adelante, va como *variable* `URL_PUBLICA`.
+3. Correr **Pruebas y publicación** en la pestaña Actions.
+4. Con el dominio comprado, agregarlo en Azure (**Custom domains**), marcarlo como predeterminado, cambiar `URL_PUBLICA` y volver a publicar.
+
+Las notas se guardan por dirección: conviene poner el dominio antes de compartir la app.
 
 ## Datos personales
 
