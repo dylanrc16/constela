@@ -10,7 +10,7 @@ function sinInternet() {
     apply: 'build',
     enforce: 'post',
     generateBundle(_opciones, paquete) {
-      const publicos = readdirSync('public');
+      const publicos = readdirSync('public').filter((a) => a !== 'compartir.png'); // esa solo la piden las redes
       const archivos = ['/', '/api/malla', ...publicos.map((a) => `/${a}`), ...Object.keys(paquete).filter((a) => a !== 'index.html').map((a) => `/${a}`)];
       const plantilla = readFileSync('src/sw.js', 'utf8');
       const huella = createHash('sha256').update(plantilla).update(readFileSync('datos/malla-412.json'));

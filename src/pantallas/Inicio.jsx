@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { agenda, masExigente } from '../../compartido/agenda.js';
 import { cuando, fechaCorta, fechaLarga, hoy } from '../../compartido/fechas.js';
 import { mostrar, mostrarCorto } from '../../compartido/notas.js';
+import { nombreTermino } from '../../compartido/plan.js';
 import Bienvenida from '../componentes/Bienvenida.jsx';
+import { usePlan } from '../componentes/Plan.jsx';
 
 /** El día de hoy. Se actualiza solo, porque la app puede quedar abierta toda la noche. */
 function useHoy() {
@@ -36,6 +38,7 @@ export default function Inicio({ malla, almacen, info }) {
   const { cursos } = almacen.datos;
   const { proximas, sinNota } = agenda(malla, cursos, dia);
   const exigente = masExigente(malla, cursos);
+  const { plan } = usePlan(malla, almacen.datos, info);
   const vacio = Object.keys(cursos).length === 0;
 
   return (
@@ -74,7 +77,7 @@ export default function Inicio({ malla, almacen, info }) {
       {!vacio && (
         <section>
           <h2>Tu carrera</h2>
-          <p>{info.ganados} de {info.total} créditos</p>
+          <p>{info.ganados} de {info.total} créditos.{plan.terminos.length > 0 && <> Terminarías en el <a href="#/carrera/plan">{nombreTermino(plan.terminos.at(-1).termino)}</a>.</>}</p>
           <div className="avance" aria-hidden="true"><span style={{ transform: `scaleX(${info.ganados / info.total})` }} /></div>
         </section>
       )}

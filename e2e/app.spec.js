@@ -177,9 +177,9 @@ for (const esquema of ['light', 'dark']) {
     await expect(page.getByText('No es una página oficial del Tecnológico de Costa Rica.')).toBeVisible();
     await revisar();
     await abrirDemo(page);
-    for (const id of ['inicio', 'carrera', 'semestre', 'notas', 'datos']) {
+    for (const id of ['inicio', 'carrera', 'carrera/mapa', 'carrera/plan', 'semestre', 'notas', 'datos']) {
       await page.goto(`/#/${id}`);
-      await expect(page.getByRole('navigation', { name: 'Principal' }).locator('[aria-current]')).toHaveAttribute('href', `#/${id}`);
+      await expect(page.getByRole('navigation', { name: 'Principal' }).locator('[aria-current]')).toHaveAttribute('href', `#/${id.split('/')[0]}`);
       await revisar();
     }
     await page.goto('/#/carrera');
@@ -188,7 +188,7 @@ for (const esquema of ['light', 'dark']) {
     await revisar();
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 320, height: 640 });
-    for (const id of ['inicio', 'carrera', 'semestre', 'notas', 'datos']) {
+    for (const id of ['inicio', 'carrera', 'carrera/mapa', 'carrera/plan', 'semestre', 'notas', 'datos']) {
       await page.goto(`/#/${id}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -255,4 +255,37 @@ test.describe('instalada', () => {
     await page.goto('/#/carrera');
     await expect(curso(page, 'IC1802')).toHaveClass(/disponible/);
   });
+});
+
+test('el mapa muestra el camino de un curso y se enciende al aprobar', async ({ page }) => {
+  await page.goto('/#/carrera/mapa');
+  const estrella = (c) => page.locator(`.estrella[data-codigo=${c}]`);
+  await expect(page.locator('.estrella')).toHaveCount(45);
+  await estrella('IC2101').click();
+  await expect(estrella('IC2101')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Antes van 2 cursos, te faltan 2.')).toBeVisible();
+  await expect(estrella('MA1403')).toHaveClass(/lejos/);
+  await expect(estrella('IC1802')).not.toHaveClass(/lejos/);
+  await page.getByRole('button', { name: 'Ver curso' }).click();
+  await hoja(page).getByRole('button', { name: 'Ya lo aprobé' }).click();
+  await expect(estrella('IC2101')).toHaveClass(/ganado/);
+  await expect(page.locator('.mapa-ficha')).toContainText('Aprobado.');
+});
+
+test('el plan se ajusta, se guarda y vuelve a lo sugerido', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-29T10:00:00'));
+  await page.goto('/#/carrera/plan');
+  const final = page.locator('.plan-final');
+  await expect(final).toHaveText('Terminarías en el II semestre 2030');
+  await page.getByLabel('Créditos por semestre, máximo').selectOption('12');
+  await expect(final).toHaveText('Terminarías en el II semestre 2032');
+  await page.getByLabel('Créditos por semestre, máximo').selectOption('18');
+  await page.locator('.plan [data-codigo=IC1802]').click();
+  await hoja(page).getByLabel('Llevarlo en').selectOption('2027-2');
+  await expect(hoja(page).getByLabel('Llevarlo en')).toHaveValue('2027-2');
+  await hoja(page).getByRole('button', { name: 'Listo' }).click();
+  await page.reload();
+  await expect(page.locator('.plan-semestres > li').nth(1).locator('[data-codigo=IC1802]')).toContainText('Movido por vos');
+  await page.getByRole('button', { name: 'Volver al plan sugerido' }).click();
+  await expect(page.locator('.plan-semestres > li').first().locator('[data-codigo=IC1802]')).toBeVisible();
 });

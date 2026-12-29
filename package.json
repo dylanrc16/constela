@@ -2,6 +2,7 @@
   "name": "constela",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Carrera, semestre y notas de un estudiante del TEC en un solo lugar. No oficial.",
   "type": "module",
   "engines": {

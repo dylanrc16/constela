@@ -12,6 +12,7 @@
   --palido: #e6effa;
   --rojo: #a5352d;
   --tope: #003f7f;
+  --cielo: #062b55;
   --margen: 20px;
   --radio: 10px;
   --barra-abajo: 60px;
@@ -33,6 +34,7 @@
     --palido: #1b2838;
     --rojo: #eb9d95;
     --tope: #0c2440;
+    --cielo: #0a1d35;
   }
 }
 
@@ -136,6 +138,56 @@ main { flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; padding: 16px va
 .curso.aparte:not(.nuevo) { opacity: 0.4; }
 @keyframes abrir { from { transform: scale(0.94); opacity: 0; } }
 .vacio { padding: 24px 0; color: var(--gris); }
+
+/* Mapa: un cielo plano, igual de día y de noche */
+.vistas { margin-top: -12px; }
+.mapa-marco { display: grid; gap: 12px; }
+.mapa { position: relative; height: 660px; border-radius: var(--radio); background: var(--cielo); color: #fff; }
+.mapa-lineas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapa-lineas line { stroke: #2f5a8a; stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke 0.2s; }
+.mapa-lineas .junto { stroke-dasharray: 3 4; }
+.mapa-lineas .encendida { stroke: #8cbcf0; }
+.mapa-lineas .camino { stroke: #fff; stroke-width: 1.5; }
+.mapa-lineas .lejos { stroke: #17406e; }
+.mapa-lineas .nueva { animation: encender 0.9s ease-out backwards; }
+.estrella { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; margin: -20px 0 0 -20px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; }
+.estrella:focus-visible { outline-color: #fff; outline-offset: -4px; }
+.estrella svg { width: var(--talla); height: var(--talla); overflow: visible; transition: transform 0.2s; }
+.estrella svg, .mapa-claves svg { fill: currentColor; }
+.estrella .aro, .mapa-claves .aro { fill: var(--cielo); stroke: currentColor; stroke-width: 2; }
+.cursando .aro { fill: none; }
+.estrella.disponible { color: #b9d6f5; }
+.estrella.bloqueado { color: #7d9fc4; }
+.estrella.lejos { color: #40648c; }
+.estrella.foco, .estrella.cerca { color: #fff; }
+.estrella.foco .estrella-nombre { font-weight: 600; }
+.estrella.foco svg { transform: scale(1.5); }
+.estrella.nueva svg { animation: abrir 0.6s 0.3s ease-out backwards; }
+.estrella-nombre { display: none; position: absolute; top: calc(50% + var(--talla) / 2 + 4px); left: 50%; width: max-content; max-width: 118px; text-shadow: 0 0 2px var(--cielo), 0 0 2px var(--cielo), 0 0 3px var(--cielo), 0 0 3px var(--cielo); transform: translateX(-50%); font-size: 12px; line-height: 1.2; text-align: center; text-wrap: balance; }
+.estrella.bloqueado .estrella-nombre { color: #a3bcd8; }
+.estrella.foco .estrella-nombre, .estrella.cerca .estrella-nombre { color: #fff; }
+.estrella.lejos .estrella-nombre { color: #7d9fc4; }
+.mapa-panel { position: sticky; bottom: calc(var(--barra-abajo) + env(safe-area-inset-bottom) + 8px); z-index: 2; padding: 12px 16px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--superficie); font-size: 14px; }
+.mapa-panel:empty { display: none; }
+.mapa-claves { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 4px; font-size: 14px; color: var(--gris); }
+.mapa-claves li { display: flex; align-items: center; gap: 6px; }
+.mapa-claves svg { width: 13px; height: 13px; color: var(--acento); }
+.mapa-claves .bloqueado svg { color: var(--control); }
+.mapa-claves .aro { fill: none; }
+.mapa-ficha { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mapa-ficha p { margin-top: 2px; color: var(--gris); }
+.mapa-ficha .boton { flex: none; }
+@keyframes encender { from { opacity: 0; } }
+
+/* Plan */
+.plan { display: grid; gap: 28px; }
+.plan-resumen { display: grid; gap: 8px; max-width: 640px; }
+.plan-resumen .meta { margin: 4px 0; }
+.plan-final { font-size: 20px; line-height: 1.3; }
+.plan-final b { font-weight: 600; }
+.plan-semestres { display: grid; gap: 24px 32px; margin: 0; padding: 0; list-style: none; align-items: start; }
+.plan-semestres header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; }
+.plan-semestres button { width: 100%; min-height: 44px; padding: 10px 0; border: 0; border-top: 1px solid var(--linea); background: none; text-align: left; font-size: 15px; }
 
 /* Inicio */
 .inicio { display: grid; gap: 32px; max-width: 640px; }
@@ -243,6 +295,7 @@ input.fecha { width: 100%; }
   :root { --margen: 24px; }
   .bloque ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .filtros { display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .plan-semestres { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
   .tarjetas { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .fila { grid-template-columns: minmax(0, 1fr) 96px 84px 44px; }
   .fila .boton-icono { width: 44px; }
@@ -266,6 +319,17 @@ input.fecha { width: 100%; }
   .notas > .evaluaciones { max-width: 640px; }
   .agregar ul, .historial ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
   @keyframes entrar { from { transform: translateX(40px); opacity: 0; } }
+}
+@media (min-width: 760px) {
+  .mapa { height: 1080px; }
+  .estrella-nombre { display: block; max-width: 92px; font-size: 11.5px; }
+}
+@media (min-width: 1100px) {
+  .mapa { height: 760px; }
+  .estrella-nombre { max-width: 124px; font-size: 12px; }
+}
+@media (hover: hover) {
+  .plan-semestres button:hover { color: var(--acento); }
 }
 /* La malla completa, un semestre por columna */
 @media (min-width: 1240px) {

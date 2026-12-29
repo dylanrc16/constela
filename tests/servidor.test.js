@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { crearApp } from '../server/app.js';
+import { crearApp, direccion } from '../server/app.js';
 import { cargarMalla } from '../server/malla.js';
 
 let dir;
@@ -12,10 +12,10 @@ beforeAll(() => {
   dir = mkdtempSync(path.join(tmpdir(), 'malla-'));
   const dist = path.join(dir, 'dist');
   mkdirSync(path.join(dist, 'assets'), { recursive: true });
-  writeFileSync(path.join(dist, 'index.html'), '<!doctype html><p>hola</p>');
+  writeFileSync(path.join(dist, 'index.html'), '<!doctype html><p>hola</p><meta content="__URL__/compartir.png">');
   writeFileSync(path.join(dist, 'assets', 'a.js'), '1');
   writeFileSync(path.join(dir, 'secreto.txt'), 'secreto');
-  app = crearApp({ dist });
+  app = crearApp({ dist, url: 'https://ejemplo.net' });
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -30,6 +30,11 @@ describe('servidor', () => {
     expect(index.headers['cache-control']).toBe('no-cache');
     const js = await request(app).get('/assets/a.js').expect(200);
     expect(js.headers['cache-control']).toMatch('immutable');
+  });
+  it('pone la dirección pública en la vista previa', async () => {
+    for (const ruta of ['/', '/index.html']) expect((await request(app).get(ruta).expect(200)).text).toContain('https://ejemplo.net/compartir.png');
+    expect(direccion({ WEBSITE_HOSTNAME: 'app.azurewebsites.net' })).toBe('https://app.azurewebsites.net');
+    expect(direccion({ WEBSITE_HOSTNAME: '"><script>', PORT: '80' })).toBe('http://localhost:80');
   });
   it('manda encabezados de seguridad', async () => {
     const { headers } = await request(app).get('/');

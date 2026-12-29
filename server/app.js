@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import compression from 'compression';
@@ -8,7 +8,13 @@ import { cargarMalla } from './malla.js';
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url));
 
-export function crearApp({ malla = cargarMalla(), dist = DIST } = {}) {
+/** La dirección pública, para la vista previa al compartir. Azure pone WEBSITE_HOSTNAME por su cuenta. */
+export function direccion(entorno = process.env) {
+  const anfitrion = entorno.WEBSITE_HOSTNAME ?? '';
+  return /^[a-z0-9.-]+$/i.test(anfitrion) ? `https://${anfitrion}` : `http://localhost:${Number(entorno.PORT) || 3000}`;
+}
+
+export function crearApp({ malla = cargarMalla(), dist = DIST, url = direccion() } = {}) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -49,6 +55,8 @@ export function crearApp({ malla = cargarMalla(), dist = DIST } = {}) {
   app.use('/api', (_req, res) => res.status(404).json({ error: 'No existe' }));
 
   if (existsSync(path.join(dist, 'index.html'))) {
+    const pagina = readFileSync(path.join(dist, 'index.html'), 'utf8').replaceAll('__URL__', url);
+    app.get(['/', '/index.html'], (_req, res) => res.set('Cache-Control', 'no-cache').type('html').send(pagina));
     app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y', index: false }));
     app.use(express.static(dist, { setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
   }

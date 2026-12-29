@@ -2,12 +2,14 @@
 import { esFecha, hoy } from './fechas.js';
 import { faltantes, paraLlevarALaVez } from './malla.js';
 import { NOTA_MINIMA } from './notas.js';
+import { esTermino } from './plan.js';
 
 export const VERSION = 1;
-export const LIMITES = { nombre: 60, evaluaciones: 40, historial: 300, archivo: 1024 * 1024 };
+export const LIMITES = { nombre: 60, evaluaciones: 40, historial: 300, archivo: 1024 * 1024, creditos: { minimo: 6, maximo: 24 } };
+const planInicial = () => ({ maximo: 18, fijos: {} });
 const ESTADOS = new Set(['aprobado', 'eximido', 'cursando']);
 
-export const datosVacios = (malla) => ({ version: VERSION, plan: malla.plan, cursos: {}, historial: [] });
+export const datosVacios = (malla) => ({ version: VERSION, plan: malla.plan, cursos: {}, historial: [], planificador: planInicial() });
 export const estaVacio = (d) => Object.keys(d.cursos).length === 0 && d.historial.length === 0;
 
 const esObjeto = (x) => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -117,6 +119,14 @@ export function validarDatos(crudo, malla) {
       });
     }
   }
+
+  // Los archivos de antes del planificador no lo traen.
+  const plan = crudo.planificador ?? planInicial();
+  const { minimo, maximo } = LIMITES.creditos;
+  if (!esObjeto(plan) || !Number.isInteger(plan.maximo) || !enRango(plan.maximo, minimo, maximo) || !esObjeto(plan.fijos)
+    || !Object.entries(plan.fijos).every(([c, t]) => malla.porCodigo.has(c) && esTermino(t))) {
+    errores.push('El plan de semestres no es válido.');
+  } else datos.planificador = { maximo: plan.maximo, fijos: { ...plan.fijos } };
   return errores.length ? { ok: false, errores: [...new Set(errores)] } : { ok: true, datos };
 }
 
@@ -230,6 +240,14 @@ export function guardarEvaluacion(datos, codigo, evaluacion) {
 
 export const quitarEvaluacion = (datos, codigo, id) =>
   enMatricula(datos, codigo, (c) => ({ ...c, evaluaciones: c.evaluaciones.filter((e) => e.id !== id) }));
+
+/** Mueve un curso a un semestre del plan. Con null vuelve a su lugar sugerido. */
+export function fijarEnPlan(datos, codigo, termino) {
+  const { [codigo]: _anterior, ...fijos } = datos.planificador.fijos;
+  if (esTermino(termino)) fijos[codigo] = termino;
+  return { ...datos, planificador: { ...datos.planificador, fijos } };
+}
+export const planSugerido = (datos) => ({ ...datos, planificador: { ...datos.planificador, fijos: {} } });
 
 export const vecesPerdido = (datos, codigo) =>
   datos.historial.filter((h) => h.codigo === codigo && h.resultado === 'perdido').length;

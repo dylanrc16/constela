@@ -55,6 +55,7 @@ export function crearDemo(hoy) {
         ev('d4', 'Quices', 10),
       ]),
     },
+    planificador: { maximo: 18, fijos: {} },
     historial: [{ codigo: 'MA1102', resultado: 'perdido', nota: 55, fecha: '2025-06-20', evaluaciones: [] }],
   };
 }
