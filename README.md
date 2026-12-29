@@ -47,7 +47,7 @@ Se abre en http://localhost:5173. Para correrla como en producción: `npm run bu
 npm run app
 ```
 
-En http://localhost:3000, con Chrome o Edge: **Datos → Instalar Constela**. Queda con su ícono y abre sin internet, aunque la terminal esté cerrada. Para actualizarla, se corre `npm run app` otra vez y se abre la app dos veces.
+En http://localhost:3000, con Chrome o Edge: **Datos → Instalar Constela**. Queda con su ícono y abre sin internet, aunque la terminal esté cerrada. Para actualizarla, se corre `npm run app` otra vez: la app avisa cuando hay una versión nueva.
 
 Los datos de `localhost:5173` (desarrollo) y `localhost:3000` (instalada) son aparte: se pasan con exportar e importar.
 

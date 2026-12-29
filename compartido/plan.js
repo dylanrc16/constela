@@ -19,6 +19,24 @@ export function proximoTermino(fecha, llevaCursos) {
   return mes <= 7 ? `${anio}-2` : `${anio + 1}-1`;
 }
 
+/** El semestre para el que se matricula: en noviembre y diciembre ya es para el año siguiente. */
+export function terminoDeMatricula(fecha) {
+  const anio = Number(fecha.slice(0, 4));
+  const mes = Number(fecha.slice(5, 7));
+  if (mes >= 11) return `${anio + 1}-1`;
+  return mes <= 5 ? `${anio}-1` : `${anio}-2`;
+}
+
+/** Desde cuándo se reparte lo que falta: después de lo que se está llevando. */
+export function inicioDelPlan(cursos, fecha) {
+  const llevando = Object.values(cursos).filter((c) => c.estado === 'cursando');
+  const terminos = llevando.map((c) => c.termino).filter(Boolean).sort();
+  if (terminos.length === 0) return proximoTermino(fecha, llevando.length > 0);
+  const siguiente = sumarTerminos(terminos.at(-1), 1);
+  const porFecha = proximoTermino(fecha, false);
+  return siguiente > porFecha ? siguiente : porFecha;
+}
+
 /** Recorre requisitos (cuentan un semestre) y correquisitos (pueden ir juntos) hasta que nada cambie. */
 function propagar(malla, valores, paso) {
   for (let i = 0, cambio = true; cambio && i <= malla.cursos.length; i += 1) {

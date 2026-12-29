@@ -3,7 +3,7 @@ import * as D from '../compartido/datos.js';
 import { crearDemo } from '../compartido/demo.js';
 import { prepararMalla } from '../compartido/malla.js';
 import { separar, trazarMapa } from '../compartido/mapa.js';
-import { armarPlan, atraso, esTermino, masTemprano, nombreTermino, proximoTermino, sumarTerminos } from '../compartido/plan.js';
+import { armarPlan, atraso, esTermino, inicioDelPlan, masTemprano, nombreTermino, proximoTermino, sumarTerminos, terminoDeMatricula } from '../compartido/plan.js';
 import { cargarMalla } from '../server/malla.js';
 
 const malla = prepararMalla(cargarMalla());
@@ -40,6 +40,24 @@ describe('términos', () => {
   it('sabe cuál es el próximo', () => {
     const casos = [['2027-01-15', true, '2027-1'], ['2027-02-10', true, '2027-2'], ['2027-02-01', false, '2027-1'], ['2027-05-01', true, '2027-2'], ['2026-12-29', true, '2027-1']];
     for (const [fecha, lleva, esperado] of casos) expect(proximoTermino(fecha, lleva)).toBe(esperado);
+  });
+  it('no cuenta dos veces el semestre matriculado', () => {
+    expect(['2026-12-29', '2027-02-10', '2027-06-20', '2027-10-01'].map(terminoDeMatricula)).toEqual(['2027-1', '2027-1', '2027-2', '2027-2']);
+    const con = (termino) => ({ IC1802: { estado: 'cursando', termino } });
+    expect(inicioDelPlan(con('2027-1'), '2026-12-29')).toBe('2027-2'); // matriculó en vacaciones
+    expect(inicioDelPlan(con('2026-2'), '2026-12-29')).toBe('2027-1'); // no ha cerrado el semestre
+    expect(inicioDelPlan(con('2024-1'), '2026-12-29')).toBe('2027-1'); // se le olvidó cerrarlo
+    expect(inicioDelPlan(con(null), '2026-12-29')).toBe('2027-1');
+    expect(inicioDelPlan({}, '2027-02-01')).toBe('2027-1');
+  });
+  it('matricular en vacaciones no cambia la fecha de graduación', () => {
+    const antes = armarPlan(malla, {}, ajustes(), INICIO);
+    const d = antes.terminos[0].cursos.reduce((x, c) => D.matricular(x, malla, c, INICIO), D.datosVacios(malla));
+    const despues = armarPlan(malla, d.cursos, ajustes(), inicioDelPlan(d.cursos, '2026-12-29'));
+    expect(despues.terminos.at(-1).termino).toBe(antes.terminos.at(-1).termino);
+    expect(D.validarDatos(d, malla).datos).toEqual(d);
+    d.cursos.IC1802.termino = 'pronto';
+    expect(D.validarDatos(d, malla).ok).toBe(false);
   });
 });
 

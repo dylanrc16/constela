@@ -1,22 +1,22 @@
 import { useId, useMemo, useState } from 'react';
 import { LIMITES, fijarEnPlan, planSugerido } from '../../compartido/datos.js';
 import { hoy } from '../../compartido/fechas.js';
-import { armarPlan, atraso, masTemprano, nombreTermino, proximoTermino, sumarTerminos } from '../../compartido/plan.js';
+import { armarPlan, atraso, inicioDelPlan, masTemprano, nombreTermino, sumarTerminos } from '../../compartido/plan.js';
 import { Hoja, enLista, plural } from './ui.jsx';
 
 const { minimo, maximo } = LIMITES.creditos;
 const MAXIMOS = Array.from({ length: (maximo - minimo) / 2 + 1 }, (_, i) => minimo + i * 2);
 
-export function usePlan(malla, datos, info) {
-  const inicio = proximoTermino(hoy(), info.cuenta.cursando > 0);
+export function usePlan(malla, datos) {
+  const inicio = inicioDelPlan(datos.cursos, hoy());
   const plan = useMemo(() => armarPlan(malla, datos.cursos, datos.planificador, inicio), [malla, datos.cursos, datos.planificador, inicio]);
   return { inicio, plan };
 }
 
-export default function Plan({ malla, almacen, info, alAbrir }) {
+export default function Plan({ malla, almacen, alAbrir }) {
   const { datos, cambiar } = almacen;
   const { cursos, planificador } = datos;
-  const { inicio, plan } = usePlan(malla, datos, info);
+  const { inicio, plan } = usePlan(malla, datos);
   const [moviendo, setMoviendo] = useState(null);
   const id = useId();
   const nombre = (c) => malla.porCodigo.get(c).nombre;

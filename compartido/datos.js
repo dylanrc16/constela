@@ -2,7 +2,7 @@
 import { esFecha, hoy } from './fechas.js';
 import { faltantes, paraLlevarALaVez } from './malla.js';
 import { NOTA_MINIMA } from './notas.js';
-import { esTermino } from './plan.js';
+import { esTermino, terminoDeMatricula } from './plan.js';
 
 export const VERSION = 1;
 export const LIMITES = { nombre: 60, evaluaciones: 40, historial: 300, archivo: 1024 * 1024, creditos: { minimo: 6, maximo: 24 } };
@@ -87,10 +87,12 @@ export function validarDatos(crudo, malla) {
     }
     if (c.estado === 'cursando') {
       if (!enRango(c.meta, 1, 100)) errores.push(`${codigo}: la meta debe estar entre 1 y 100.`);
+      else if ((c.termino ?? null) !== null && !esTermino(c.termino)) errores.push(`${codigo}: el semestre no es válido.`);
       else {
         datos.cursos[codigo] = {
           estado: 'cursando',
           meta: redondear(c.meta),
+          termino: c.termino ?? null,
           evaluaciones: validarEvaluaciones(c.evaluaciones, codigo, errores),
         };
       }
@@ -152,13 +154,13 @@ function sinCurso(datos, codigo) {
   return { ...datos, cursos };
 }
 
-const matriculado = () => ({ estado: 'cursando', meta: NOTA_MINIMA, evaluaciones: [] });
+const matriculado = (termino) => ({ estado: 'cursando', meta: NOTA_MINIMA, termino, evaluaciones: [] });
 
 /** Matricula el curso y los correquisitos que hay que llevar a la vez. Un curso ya marcado no cambia. */
-export function matricular(datos, malla, codigo) {
+export function matricular(datos, malla, codigo, termino = terminoDeMatricula(hoy())) {
   if (datos.cursos[codigo]) return datos;
   return [codigo, ...paraLlevarALaVez(malla, datos.cursos, codigo)].reduce(
-    (d, c) => conCurso(d, c, matriculado()),
+    (d, c) => conCurso(d, c, matriculado(termino)),
     datos,
   );
 }

@@ -249,6 +249,7 @@ test.describe('instalada', () => {
     await page.goto('/');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    await expect(page.getByText('Hay una versión nueva')).toHaveCount(0);
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole('heading', { name: '¿Cuál fue el último semestre que terminaste?' })).toBeVisible();
@@ -288,4 +289,16 @@ test('el plan se ajusta, se guarda y vuelve a lo sugerido', async ({ page }) => 
   await expect(page.locator('.plan-semestres > li').nth(1).locator('[data-codigo=IC1802]')).toContainText('Movido por vos');
   await page.getByRole('button', { name: 'Volver al plan sugerido' }).click();
   await expect(page.locator('.plan-semestres > li').first().locator('[data-codigo=IC1802]')).toBeVisible();
+});
+
+test('en vacaciones, Inicio propone el próximo semestre y lo matricula', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-29T10:00:00'));
+  await page.goto('/#/inicio');
+  await page.getByRole('button', { name: 'Semestre 2', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Para el I semestre 2027' })).toBeVisible();
+  const final = page.locator('a', { hasText: 'semestre 20' });
+  const antes = await final.textContent();
+  await page.getByRole('button', { name: /^Matricular estos/ }).click();
+  await expect(page.getByRole('heading', { name: 'Lo próximo' })).toBeVisible();
+  await expect(final).toHaveText(antes);
 });

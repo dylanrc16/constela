@@ -2,7 +2,7 @@
 import { VERSION } from './datos.js';
 import { sumarDias } from './fechas.js';
 
-const cursando = (evaluaciones, meta = 70) => ({ estado: 'cursando', meta, evaluaciones });
+const cursando = (evaluaciones, meta = 70) => ({ estado: 'cursando', meta, termino: null, evaluaciones });
 const aprobado = (nota) => ({ estado: 'aprobado', nota });
 
 /** Las fechas se calculan desde hoy para que la demo siempre tenga algo próximo. */

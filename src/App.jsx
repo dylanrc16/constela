@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prepararMalla, resumen, revisarMalla } from '../compartido/malla.js';
 import { useAlmacen } from './almacen.js';
 import { Icono, enLista } from './componentes/ui.jsx';
+import { estaInstalada, useVersionNueva } from './instalar.js';
 import Carrera from './pantallas/Carrera.jsx';
 import Inicio from './pantallas/Inicio.jsx';
 import Datos from './pantallas/Datos.jsx';
@@ -68,13 +69,15 @@ function Contenido({ malla }) {
   const almacen = useAlmacen(malla);
   const { datos, enDemo, problema, salirDemo } = almacen;
   const ruta = useRuta();
+  const versionNueva = useVersionNueva();
   const info = useMemo(() => resumen(malla, datos.cursos), [malla, datos.cursos]);
   const actual = PANTALLAS.find((p) => p.id === ruta.id);
   const principal = useRef(null);
   const primera = useRef(true);
 
   useEffect(() => {
-    document.title = `${actual.nombre} · Constela`;
+    // Instalada, la ventana ya pone el nombre de la app por su cuenta.
+    document.title = estaInstalada() ? actual.nombre : `${actual.nombre} · Constela`;
     if (primera.current) { primera.current = false; return; }
     window.scrollTo(0, 0);
     principal.current?.focus({ preventScroll: true });
@@ -94,6 +97,12 @@ function Contenido({ malla }) {
         </nav>
       </header>
 
+      {versionNueva && (
+        <div className="franja" role="status">
+          <span>Hay una versión nueva de Constela</span>
+          <button type="button" className="enlace" onClick={() => window.location.reload()}>Actualizar</button>
+        </div>
+      )}
       {enDemo && (
         <div className="franja" role="status">
           <span>Demo con datos inventados</span>

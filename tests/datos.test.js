@@ -67,8 +67,8 @@ describe('importar', () => {
 
 describe('cambios', () => {
   it('matricular agrega la cadena de correquisitos', () => {
-    const d = D.matricular(aprobados('IC2001', 'MA1102'), malla, 'IC5821');
-    for (const c of ['IC5821', 'IC4301', 'MA1103']) expect(d.cursos[c]).toEqual({ estado: 'cursando', meta: 70, evaluaciones: [] });
+    const d = D.matricular(aprobados('IC2001', 'MA1102'), malla, 'IC5821', '2027-1');
+    for (const c of ['IC5821', 'IC4301', 'MA1103']) expect(d.cursos[c]).toEqual({ estado: 'cursando', meta: 70, termino: '2027-1', evaluaciones: [] });
   });
   it('matricular no toca un curso ya marcado', () => {
     const d = aprobados('IC1802');

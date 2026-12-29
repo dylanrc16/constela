@@ -196,6 +196,8 @@ main { flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; padding: 16px va
 .inicio h2 { margin-bottom: 6px; }
 .inicio .avance { margin-top: 8px; }
 .agenda a { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--linea); font-weight: 500; text-decoration: none; }
+.siguiente li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--linea); font-weight: 500; }
+.siguiente small { flex: none; }
 .agenda small { font-weight: 400; }
 .agenda + .tenue { margin-top: 12px; }
 .agenda-dia { flex: none; text-align: right; }
