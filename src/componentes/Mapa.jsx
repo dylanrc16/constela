@@ -104,3 +104,36 @@ function Ficha({ codigo, malla, estados, alAbrir }) {
     </div>
   );
 }
+
+const ANCHO = 640;
+const ALTO = 440;
+
+/** La constelación en pequeño, para Inicio. Es un dibujo: al tocarla se abre el mapa completo. */
+export function MiniMapa({ malla, almacen, info }) {
+  const { estrellas, lineas } = useMemo(() => trazarMapa(malla), [malla]);
+  const { estados, cuenta } = info;
+  const ganado = (codigo) => estaGanado(estados.get(codigo));
+  const punto = (codigo) => {
+    const { largo, ancho } = estrellas.get(codigo);
+    return { x: largo * ANCHO, y: 28 + ancho * (ALTO - 56) };
+  };
+  return (
+    <a className="mini" href="#/carrera/mapa" aria-label={`Tu constelación: ${cuenta.aprobado + cuenta.eximido} de ${malla.cursos.length} cursos encendidos. Abrir el mapa`}>
+      <svg viewBox={`0 0 ${ANCHO} ${ALTO}`} aria-hidden="true">
+        <g className="mapa-lineas">
+          {lineas.map(({ de, a, junto }) => {
+            const [p, q] = [punto(de), punto(a)];
+            const clase = ganado(de) && ganado(a) ? 'encendida' : '';
+            return <line key={`${de}${a}${clase}`} className={`${clase}${clase && almacen.abiertos.length ? ' nueva' : ''}${junto ? ' junto' : ''}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} />;
+          })}
+        </g>
+        {malla.cursos.map((c) => {
+          const { x, y } = punto(c.codigo);
+          const forma = formaDe(estados.get(c.codigo));
+          const talla = 12 + estrellas.get(c.codigo).peso * 14;
+          return <svg key={c.codigo} className={`estrella-mini ${forma}`} x={x - talla / 2} y={y - talla / 2} width={talla} height={talla} viewBox="0 0 24 24">{FORMAS[forma]}</svg>;
+        })}
+      </svg>
+    </a>
+  );
+}

@@ -302,3 +302,13 @@ test('en vacaciones, Inicio propone el próximo semestre y lo matricula', async 
   await expect(page.getByRole('heading', { name: 'Lo próximo' })).toBeVisible();
   await expect(final).toHaveText(antes);
 });
+
+test('la constelación de Inicio se enciende y abre el mapa', async ({ page }) => {
+  await page.goto('/#/inicio');
+  await expect(page.getByRole('link', { name: 'Tu constelación: 0 de 45 cursos encendidos' })).toBeVisible();
+  await page.getByRole('button', { name: 'Semestre 1', exact: true }).click();
+  const mini = page.getByRole('link', { name: 'Tu constelación: 9 de 45 cursos encendidos' });
+  await expect(mini.locator('.estrella-mini.ganado')).toHaveCount(9);
+  await mini.click();
+  await expect(page.getByRole('group', { name: 'Mapa de la carrera' })).toBeVisible();
+});

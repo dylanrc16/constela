@@ -5,6 +5,7 @@ import { matricular } from '../../compartido/datos.js';
 import { mostrar, mostrarCorto } from '../../compartido/notas.js';
 import { nombreTermino } from '../../compartido/plan.js';
 import Bienvenida from '../componentes/Bienvenida.jsx';
+import { MiniMapa } from '../componentes/Mapa.jsx';
 import { usePlan } from '../componentes/Plan.jsx';
 import { plural } from '../componentes/ui.jsx';
 
@@ -84,6 +85,7 @@ export default function Inicio({ malla, almacen, info }) {
           {proximas.length > 4 && <p className="tenue">Y {proximas.length - 4} más adelante.</p>}
         </section>
       )}
+      <MiniMapa malla={malla} almacen={almacen} info={info} />
       {sinNota.length > 0 && (
         <section>
           <h2>Falta poner la nota</h2>
