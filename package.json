@@ -1,0 +1,41 @@
+{
+  "name": "constela",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Carrera, semestre y notas de un estudiante del TEC en un solo lugar. No oficial.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"node --watch server/index.js\" \"vite\"",
+    "build": "vite build",
+    "app": "vite build && node server/index.js",
+    "start": "node server/index.js",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "revisar": "npm run lint && npm test && npm run build && npm run e2e"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@playwright/test": "^1.63.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "supertest": "^7.3.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

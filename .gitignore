@@ -1,0 +1,9 @@
+node_modules
+dist
+test-results
+playwright-report
+.env*
+.DS_Store
+.taste-skill
+# Datos exportados desde la app: son notas reales, no van al repo
+constela-*.json

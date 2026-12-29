@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Constela",
+  "short_name": "Constela",
+  "description": "Tu carrera, tu semestre y tus notas. Proyecto estudiantil, no oficial.",
+  "lang": "es-CR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f9fd",
+  "theme_color": "#003f7f",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icono-relleno-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
